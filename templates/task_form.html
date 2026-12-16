@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit task" if task else "Add task" }}{% endblock %}{% block breadcrumb %}TASK INVENTORY / {{ "EDIT" if task else "NEW TASK" }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> TASK INVENTORY</div><h1>{{ "Refine a" if task else "Capture a" }} <span>routine.</span></h1><p>All values are editable. Estimates are planning aids, not measured outcomes.</p></div></section>
+<form class="panel form-panel" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+<div class="form-grid">
+  <label class="field span-2">Task name<input name="title" maxlength="160" required value="{{ request.form.get('title', task.title if task else '') }}" placeholder="e.g. Sorting project downloads"></label>
+  <label class="field">Category<select name="category_id" required>{% for category in categories %}<option value="{{ category.id }}" {% if (request.form.get('category_id', task.category_id|string if task else '')|string) == category.id|string %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+  <label class="field">Frequency<select name="frequency" required>{% for frequency in frequencies %}<option {% if request.form.get('frequency', task.frequency if task else 'Weekly') == frequency %}selected{% endif %}>{{ frequency }}</option>{% endfor %}</select></label>
+  <label class="field">Average duration <span class="unit">minutes</span><input name="duration_minutes" type="number" min="0" max="100000" step="0.5" required value="{{ request.form.get('duration_minutes', task.duration_minutes if task else '') }}" placeholder="30"></label>
+  <label class="field">Monthly cost <span class="unit">your currency</span><input name="monthly_cost" type="number" min="0" max="10000000" step="0.01" value="{{ request.form.get('monthly_cost', task.monthly_cost if task else 0) }}"></label>
+  <label class="field">Frustration <span class="unit">1 low · 5 high</span><select name="frustration">{% for i in range(1,6) %}<option value="{{ i }}" {% if request.form.get('frustration', task.frustration if task else 3)|int == i %}selected{% endif %}>{{ i }} — {{ ["","Very low","Low","Moderate","High","Very high"][i] }}</option>{% endfor %}</select></label>
+  <label class="field">Implementation difficulty <span class="unit">1 easy · 5 hard</span><select name="difficulty">{% for i in range(1,6) %}<option value="{{ i }}" {% if request.form.get('difficulty', task.difficulty if task else 3)|int == i %}selected{% endif %}>{{ i }} / 5</option>{% endfor %}</select></label>
+  <label class="field">Reliability requirement <span class="unit">1 flexible · 5 critical</span><select name="reliability">{% for i in range(1,6) %}<option value="{{ i }}" {% if request.form.get('reliability', task.reliability if task else 3)|int == i %}selected{% endif %}>{{ i }} / 5</option>{% endfor %}</select></label>
+  <label class="field">Expected maintenance <span class="unit">minutes / week</span><input name="maintenance_minutes" type="number" min="0" max="100000" step="0.5" value="{{ request.form.get('maintenance_minutes', task.maintenance_minutes if task else 0) }}"></label>
+  <label class="field span-2">Notes<textarea name="description" rows="3" maxlength="2000" placeholder="What does this task involve?">{{ request.form.get('description', task.description if task else '') }}</textarea></label>
+</div>
+<div class="form-footer"><a class="button button-quiet" href="{{ url_for('tasks.index') }}">Cancel</a><button class="button button-primary">{{ "Save changes" if task else "Save task" }}</button></div>
+</form>
+{% endblock %}

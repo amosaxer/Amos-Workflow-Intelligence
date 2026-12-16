@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit automation" if item else "Register automation" }}{% endblock %}{% block breadcrumb %}AUTOMATION TRACKER / {{ "EDIT" if item else "NEW" }}{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> AUTOMATION TRACKER</div><h1>{{ "Update the" if item else "Register an" }} <span>automation.</span></h1><p>Enter measured actual savings separately from your estimated weekly projection.</p></div></section>
+<form class="panel form-panel" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><div class="form-grid">
+<label class="field span-2">Name<input name="name" maxlength="160" required value="{{ request.form.get('name', item.name if item else '') }}"></label>
+<label class="field">Status<select name="status" required>{% for status in statuses %}<option {% if request.form.get('status', item.status if item else 'Planned') == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+<label class="field">Implementation date<input type="date" name="implementation_date" value="{{ request.form.get('implementation_date', item.implementation_date if item else '') }}"></label>
+<label class="field span-2">What does it do?<textarea name="description" rows="3" maxlength="2000">{{ request.form.get('description', item.description if item else '') }}</textarea></label>
+<label class="field">Estimated savings<input type="number" name="estimated_savings_minutes" min="0" max="100000" step="0.5" value="{{ request.form.get('estimated_savings_minutes', item.estimated_savings_minutes if item else 0) }}"><span class="unit">minutes per week · estimate</span></label>
+<label class="field">Actual time saved<input type="number" name="actual_savings_minutes" min="0" max="100000" step="0.5" value="{{ request.form.get('actual_savings_minutes', item.actual_savings_minutes if item else 0) }}"><span class="unit">minutes total · measured</span></label>
+<label class="field">Maintenance time<input type="number" name="maintenance_minutes" min="0" max="100000" step="0.5" value="{{ request.form.get('maintenance_minutes', item.maintenance_minutes if item else 0) }}"><span class="unit">minutes total</span></label>
+<label class="field">Errors or incidents<textarea name="errors" rows="2" maxlength="2000">{{ request.form.get('errors', item.errors if item else '') }}</textarea></label>
+</div><div class="form-footer"><a class="button button-quiet" href="{{ url_for('automations.index') }}">Cancel</a><button class="button button-primary">Save automation</button></div></form>
+{% endblock %}
